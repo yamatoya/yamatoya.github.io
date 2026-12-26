@@ -102,3 +102,13 @@ node scripts/verify-share.mjs
 ```
 
 OGPをSlackで表示するには、この変更を公開する必要があります。表示にはSlack側のキャッシュやワークスペースの設定も関係します。ローカルの検証では、OGPの静的HTML・PNG・遷移先・画像出力を確認します。
+
+## AI向け検索API
+
+公開資料を検索・取得する読み取り専用APIを `api/` に追加しています。検索結果に出典・取得日・閲覧URLを含め、全文は項目取得APIで確認できます。社内記録は含みません。OpenAPI仕様・起動方法・公開方法は [APIの説明](../api/README.md) を参照してください。GitHub Pages単体では検索サーバーを実行できないため、APIの公開には別の実行環境が必要です。
+
+```sh
+node scripts/build-api.mjs
+node scripts/verify-api.mjs
+node api/server.mjs
+```

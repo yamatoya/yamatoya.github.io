@@ -1,5 +1,5 @@
 import { defaultQuote, validateQuote, MAX_QUOTE, quoteLength, sharedDocumentUrl, shareText, renderQuoteCard } from "./share-model-dab17e55a2bc.js";
-import { publishedDocuments } from "./share-public-docs-13b133cc6946.js";
+import { publishedDocuments } from "./share-public-docs-5f9a53151429.js";
 export function createShareViews(api,ui) {
  const {ref,computed,watch,nextTick,toText}=api; const {h}=ui;
  const ShareQuote={name:'QuoteShare',props:{row:Object,doc:Object,item:Object,docId:String,itemId:String,content:String,asOf:String,exists:{type:Boolean,default:true}},setup(props){

@@ -3,7 +3,7 @@ import {
   isRegulation, rankCompanyCandidates, createMapping, resolveMapping, upsertMapping, normalize,
 } from "./research-model-78e455728e09.js";
 import { SERVICES, matchesService, serviceName, withServiceQuery } from "./services-48285ee69786.js";
-import { createShareViews } from "./share-views-ae569d655bea.js";
+import { createShareViews } from "./share-views-a40daa977a72.js";
 import { createUxViews } from "./ux-views-71fa6be3e48e.js";
 import { workspaceFor } from "./ux-model-9f325f4573ed.js";
 import { rowsReport } from "./report-model-932f100c817a.js";

@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {readDeployedDocuments} from './read-deployed-documents.mjs';
+import {plainText} from '../api/model.mjs';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const record=JSON.parse(readFileSync(resolve(root,'docs/mof/fy2026/extraction.json')));
+const expected=JSON.parse(readFileSync(resolve(root,'docs/mof/fy2026/documents.json'))).mof_fy2026_crypto;
+const doc=(await readDeployedDocuments(root)).mof_fy2026_crypto;
+assert.deepEqual(doc,expected);
+assert.equal(record.sha256,createHash('sha256').update(readFileSync(resolve(root,'docs/mof/fy2026/p0210-0436.pdf'))).digest('hex'));
+assert.equal(doc.tweets.length,20);
+assert.ok(!doc.law&&!doc.company);
+const compact=s=>s.replace(/\s+/g,'');
+const source=record.sections.flatMap(s=>s.pages);
+for(let i=0;i<source.length;i++) {
+ const item=doc.tweets[i],page=source[i];
+ assert.equal(compact(plainText(item.content.split('<br><br><a ')[0])),compact(page.text));
+ assert.deepEqual(item.sourcePages,[page.pdfPage,page.pdfPage]);
+ assert.ok(item.content.includes(`#page=${page.pdfPage}`));
+}
+const all=doc.tweets.map(t=>plainText(t.content)).join('');
+for(const text of ['15％','翌々年','連続して確定申告書','暗号資産ETF','基準所得金額','支払調書'])assert.ok(all.includes(text),text);
+assert.ok(!all.includes('二　青色申告特別控除の改正'));
+assert.ok(!all.includes('十　年齢23歳未満'));
+const corpus=JSON.parse(readFileSync(resolve(root,'api/v1/corpus.json')));
+assert.equal(corpus.items.filter(i=>i.documentId==='mof_fy2026_crypto').length,20);
+assert.equal(corpus.documents.find(d=>d.id==='mof_fy2026_crypto').fetchedAt,'2026-12-26');
+assert.ok(readFileSync(resolve(root,'share/mof_fy2026_crypto/index.html'),'utf8').includes('mof_fy2026_crypto'));
+console.log('MOF: source text, page mapping, boundaries, registry, API and share page verified');
